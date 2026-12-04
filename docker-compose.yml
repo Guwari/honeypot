@@ -1,0 +1,14 @@
+services:
+  ssh-honeypot:
+    build: .
+    container_name: ssh-honeypot
+    restart: unless-stopped
+    ports:
+      - "22:2222"  # Move your host's real SSH off port 22 before starting
+    volumes:
+      - ./data:/app/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,22 @@
+# Private keys & secrets
+*.key
+*.pem
+id_rsa*
+id_ed25519*
+.env
+.env.*
+
+# Runtime logs & host data
+data/
+*.jsonl
+*.jsonl.*
+*.log
+
+# Python virtual environment & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
