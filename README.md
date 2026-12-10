@@ -1,18 +1,18 @@
 # SSH Brute-Force Honeypot
 
-A lightweight, low-interaction SSH honeypot written in Python using \`paramiko\`. It mimics an OpenSSH Ubuntu server, completes the SSH key exchange, and logs incoming connections, password attempts, and public key fingerprints to rotating JSONL files for analysis.
+A lightweight, low-interaction SSH honeypot written in Python using `paramiko`. It mimics an OpenSSH Ubuntu server, completes the SSH key exchange, and logs incoming connections, password attempts, and public key fingerprints to rotating JSONL files for analysis.
 
-By default, logins are locked down (\`ALLOW_SHELL = False\`) so automated scanners and bots can cycle through their credential wordlists while being safely rejected.
+By default, logins are locked down (`ALLOW_SHELL = False`) so automated scanners and bots can cycle through their credential wordlists while being safely rejected.
 
 ## Features
 
-- **Realistic SSH Handshake:** Presents an \`SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6\` banner and automatically generates/reuses a 2048-bit RSA host key (\`data/server.key\`).
+- **Realistic SSH Handshake:** Presents an `SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6` banner and automatically generates/reuses a 2048-bit RSA host key (`data/server.key`).
 - **Credential & Key Capture:** Logs attempted usernames, plaintext passwords, and SSH public key fingerprints. Treat captured logs as sensitive.
-- **Brute-Force Lock-Down:** Rejects all authentication attempts by default (\`ALLOW_SHELL = False\`), with an optional fake shell mode for local testing.
+- **Brute-Force Lock-Down:** Rejects all authentication attempts by default (`ALLOW_SHELL = False`), with an optional fake shell mode for local testing.
 - **Abuse & Resource Protection:**
-  - Caps concurrent connections (\`MAX_CONCURRENT_CONNECTIONS = 50\`).
-  - Rate-limits bursts per IP (\`MAX_CONNECTIONS_PER_IP = 15\` per \`60\` seconds).
-  - Rotates \`data/honeypot_events.jsonl\` at \`10 MB\` (keeping up to 5 backups).
+  - Caps concurrent connections (`MAX_CONCURRENT_CONNECTIONS = 50`).
+  - Rate-limits bursts per IP (`MAX_CONNECTIONS_PER_IP = 15` per `60` seconds).
+  - Rotates `data/honeypot_events.jsonl` at `10 MB` (keeping up to 5 backups).
 - **Hardened Container Setup:** Runs as a non-root user inside a read-only container with Linux capabilities dropped.
 
 ## Project Structure
@@ -34,7 +34,7 @@ By default, logins are locked down (\`ALLOW_SHELL = False\`) so automated scanne
 
 ### 1. Set up the virtual environment
 
-If you don't already have \`.venv\` created and activated:
+If you don't already have `.venv` created and activated:
 
 ~~~bash
 python3 -m venv .venv
@@ -48,23 +48,23 @@ pip install -r requirements.txt
 python ssh_honeypot.py
 ~~~
 
-The server listens on \`0.0.0.0:2222\` by default and writes logs and \`server.key\` into \`data/\`.
+The server listens on `0.0.0.0:2222` by default and writes logs and `server.key` into `data/`.
 
 ### 3. Test locally
 
-In a second terminal, connect to port \`2222\` and enter a test password:
+In a second terminal, connect to port `2222` and enter a test password:
 
 ~~~bash
 ssh -p 2222 admin@127.0.0.1
 ~~~
 
-Stop the server anytime with \`Ctrl+C\`.
+Stop the server anytime with `Ctrl+C`.
 
 ---
 
 ## Option 2: Run with Docker
 
-The Compose file maps host port \`22\` to the container's port \`2222\`, allowing internet SSH scanners to reach the honeypot without running Python as root.
+The Compose file maps host port `22` to the container's port `2222`, allowing internet SSH scanners to reach the honeypot without running Python as root.
 
 ~~~bash
 mkdir -p data
@@ -89,7 +89,7 @@ docker compose down
 
 ## Option 3: Deploy and expose on an Azure VM
 
-These steps use the Azure portal to create a dedicated Ubuntu VM, manage it with Azure Run Command, and open only TCP port 22 for the honeypot. The Azure portal RunShellScript command executes scripts inside the VM; the steps below are written for its POSIX shell environment and use root-level commands. Do not add \`set -o pipefail\` to these scripts.
+These steps use the Azure portal to create a dedicated Ubuntu VM, manage it with Azure Run Command, and open only TCP port 22 for the honeypot. The Azure portal RunShellScript command executes scripts inside the VM; the steps below are written for its POSIX shell environment and use root-level commands. Do not add `set -o pipefail` to these scripts.
 
 ### 1. Create the VM
 
@@ -120,7 +120,7 @@ chmod a+r /etc/apt/keyrings/docker.asc
 cat > /etc/apt/sources.list.d/docker.sources <<EOF
 Types: deb
 URIs: https://download.docker.com/linux/ubuntu
-Suites: $(. /etc/os-release && echo "\${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
 Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
@@ -164,14 +164,14 @@ In the Azure portal, open the VM's **Networking / Network settings**, find its a
 | Setting | Value |
 | :--- | :--- |
 | Source | Any |
-| Source port ranges | \`*\` |
+| Source port ranges | `*` |
 | Destination | Any |
 | Service | Custom |
-| Destination port ranges | \`22\` |
+| Destination port ranges | `22` |
 | Protocol | TCP |
 | Action | Allow |
-| Priority | \`100\` (or another unused priority before the default deny rule) |
-| Name | \`Allow-Honeypot-SSH\` |
+| Priority | `100` (or another unused priority before the default deny rule) |
+| Name | `Allow-Honeypot-SSH` |
 
 Do not add rules for other ports. This rule exposes the honeypot to SSH attempts from any internet IP.
 
@@ -187,7 +187,7 @@ docker ps --filter name=ssh-honeypot --format '{{.Names}} {{.Status}} {{.Ports}}
 ss -lntp | grep -E ':(22)\b' || true
 ~~~
 
-The container status should show host port \`22\` mapped to container port \`2222\`, such as \`0.0.0.0:22->2222/tcp\`. The VM is now reachable at its Azure public IP on TCP port 22.
+The container status should show host port `22` mapped to container port `2222`, such as `0.0.0.0:22->2222/tcp`. The VM is now reachable at its Azure public IP on TCP port 22.
 
 ### 6. View captured logs
 
@@ -197,7 +197,7 @@ In Azure, open **Run command > RunShellScript** and run this snapshot command:
 tail -n 50 /opt/honeypot/data/honeypot_events.jsonl
 ~~~
 
-For more lines, replace \`50\` with the number you want. The JSONL file contains structured connection and authentication events. The container's application output is also available with:
+For more lines, replace `50` with the number you want. The JSONL file contains structured connection and authentication events. The container's application output is also available with:
 
 ~~~sh
 cd /opt/honeypot
@@ -210,11 +210,11 @@ In an interactive shell, follow the JSONL log as it grows with:
 tail -f /opt/honeypot/data/honeypot_events.jsonl
 ~~~
 
-Azure's portal RunShellScript returns command output after the script finishes; use \`tail -n\` there for a snapshot rather than leaving \`tail -f\` running.
+Azure's portal RunShellScript returns command output after the script finishes; use `tail -n` there for a snapshot rather than leaving `tail -f` running.
 
 ### 7. End the exposure
 
-First remove the \`Allow-Honeypot-SSH\` inbound rule in the NSG to block new public connections. Then use **Run command > RunShellScript**:
+First remove the `Allow-Honeypot-SSH` inbound rule in the NSG to block new public connections. Then use **Run command > RunShellScript**:
 
 ~~~sh
 cd /opt/honeypot
@@ -227,7 +227,7 @@ To stop compute billing, use the Azure portal's **Stop** action and confirm the 
 
 ## Analyzing Captured Logs
 
-Use \`analyze_logs.py\` to print total connections, unique IPs, password attempt counts, and the top 10 IPs, usernames, and passwords:
+Use `analyze_logs.py` to print total connections, unique IPs, password attempt counts, and the top 10 IPs, usernames, and passwords:
 
 ~~~bash
 .venv/bin/python analyze_logs.py
@@ -241,16 +241,16 @@ Or pass a specific log file path:
 
 ## Configuration
 
-You can adjust the behavior at the top of \`ssh_honeypot.py\`:
+You can adjust the behavior at the top of `ssh_honeypot.py`:
 
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| \`PORT\` | \`2222\` | Listening port inside the app/container |
-| \`ALLOW_SHELL\` | \`False\` | \`False\` rejects all logins; \`True\` enables the fake shell |
-| \`MAX_CONCURRENT_CONNECTIONS\` | \`50\` | Maximum simultaneous client threads |
-| \`RATE_LIMIT_WINDOW\` | \`60\` | Time window (seconds) for per-IP rate limiting |
-| \`MAX_CONNECTIONS_PER_IP\` | \`15\` | Max connections allowed per IP within the window |
-| \`HONEYPOT_DATA_DIR\` | \`data\` | Env var to override where \`server.key\` and logs are stored |
+| `PORT` | `2222` | Listening port inside the app/container |
+| `ALLOW_SHELL` | `False` | `False` rejects all logins; `True` enables the fake shell |
+| `MAX_CONCURRENT_CONNECTIONS` | `50` | Maximum simultaneous client threads |
+| `RATE_LIMIT_WINDOW` | `60` | Time window (seconds) for per-IP rate limiting |
+| `MAX_CONNECTIONS_PER_IP` | `15` | Max connections allowed per IP within the window |
+| `HONEYPOT_DATA_DIR` | `data` | Env var to override where `server.key` and logs are stored |
 
 ## Safety Notes
 
@@ -258,4 +258,4 @@ You can adjust the behavior at the top of \`ssh_honeypot.py\`:
 - **Keep inbound access narrow:** Leave all public inbound ports closed at VM creation; add only the honeypot's TCP 22 rule when observation begins.
 - **Keep host SSH closed on port 22:** Manage this deployment through Azure Run Command so the host SSH daemon does not share the honeypot port.
 - **Treat captured logs as sensitive:** Password attempts are stored in plaintext. Never use real credentials to test the service, and don't publish or commit captured logs or host keys.
-- **Keep secrets out of Git:** \`.gitignore\` excludes \`data/\`, \`*.key\`, \`*.jsonl*\`, \`.env*\`, and \`.venv/\` so host keys and captured logs are not committed.
+- **Keep secrets out of Git:** `.gitignore` excludes `data/`, `*.key`, `*.jsonl*`, `.env*`, and `.venv/` so host keys and captured logs are not committed.
